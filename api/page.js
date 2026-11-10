@@ -80,7 +80,7 @@ function bioHtml(c, headingTag) {
       (b.email ? '<a href="mailto:' + S.esc(b.email) + '">' + S.esc(b.email) + '</a>' : '') +
       (b.instagramUrl ? ' · Instagram <a href="' + S.esc(b.instagramUrl) + '">' + S.esc(b.instagram || b.instagramUrl) + '</a>' : '') +
       ' · <a href="/cv">CV</a>' +
-      (b.cvFile ? ' · <a href="/' + S.esc(String(b.cvFile).replace(/^\/+/, '')) + '">CV (PDF)</a>' : '') +
+      (b.cvFile ? ' · <a href="' + S.esc(S.abs(b.cvFile)) + '">CV (PDF)</a>' : '') +   // site file or CMS upload
     '</p>',
   ].join('');
 }

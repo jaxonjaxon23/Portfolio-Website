@@ -83,7 +83,7 @@ function WorkingEditor({ items, imgMap, onChange, onAddImage }) {
   );
 }
 
-function BioEditor({ bio, imgMap, onPatch, onAddImage }) {
+function BioEditor({ bio, imgMap, onPatch, onAddImage, onAddCv }) {
   const set = (k, v) => onPatch({ [k]: v });
   return (
     <Card>
@@ -105,8 +105,47 @@ function BioEditor({ bio, imgMap, onPatch, onAddImage }) {
         hint="One link per line: LinkedIn, Are.na, Superflux team page, press articles… Helps Google and AI assistants know these are all you.">
         <Area value={bio.profiles} rows={3} onChange={(v) => set('profiles', v)} placeholder={'https://www.linkedin.com/in/…\nhttps://www.are.na/…'} />
       </Field>
+      <CvFileEditor file={bio.cvFile} imgMap={imgMap} onPick={onAddCv} onReset={() => set('cvFile', BUILT_IN_CV)} />
       <CvEditor value={bio.cvText} onChange={(v) => set('cvText', v)} />
     </Card>
+  );
+}
+
+// ---- CV PDF: the file behind the site's "Download CV" link ----
+// A new PDF is uploaded on Save under a new dated name (old versions stay in
+// storage, so links already shared keep working) and the link switches to it.
+const BUILT_IN_CV = 'assets/Jaxon_Stickler_CV.pdf';
+function CvFileEditor({ file, imgMap, onPick, onReset }) {
+  const [err, setErr] = useA2State('');
+  const current = file || BUILT_IN_CV;
+  const pending = imgMap && imgMap[current];                 // chosen but not saved yet
+  const href = pending ? pending.url : current;
+  const name = pending ? pending.file.name : decodeURIComponent(current.split('/').pop());
+  const pick = async (f) => {
+    setErr('');
+    if (!f) return;
+    const head = String.fromCharCode.apply(null, new Uint8Array(await f.slice(0, 5).arrayBuffer()));
+    if (head !== '%PDF-') { setErr("That file isn't a PDF — export your CV as PDF first."); return; }
+    if (f.size > 20e6) { setErr('That PDF is over 20 MB — please export a smaller one.'); return; }
+    onPick(f);
+  };
+  return (
+    <Field label="CV (PDF) — the “Download CV” link on the site"
+      hint={pending ? 'New CV ready — press Save to publish it.'
+        : 'Replace it whenever your CV changes: visitors get the new file as soon as you save.'}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <a href={href} target="_blank" rel="noopener" style={{ color: 'var(--accent)', fontSize: 13, wordBreak: 'break-all' }}>{name}</a>
+        {pending && <span style={{ fontSize: 11, color: 'var(--accent)', border: '1px solid var(--accent)', borderRadius: 5, padding: '1px 6px' }}>not saved yet</span>}
+        <label className="cms-btn ghost" style={{ padding: '5px 10px', cursor: 'pointer' }}>
+          Replace CV (PDF)
+          <input type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
+            onChange={(e) => { pick(e.target.files[0]); e.target.value = ''; }} />
+        </label>
+        {current !== BUILT_IN_CV &&
+          <button className="cms-btn ghost" style={{ padding: '5px 10px' }} onClick={onReset}>Use the original CV</button>}
+        {err && <span style={{ color: 'var(--danger)', fontSize: 12 }}>{err}</span>}
+      </div>
+    </Field>
   );
 }
 

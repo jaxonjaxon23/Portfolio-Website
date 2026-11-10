@@ -149,7 +149,8 @@ function App() {
 
   const newImagePaths = Object.keys(imgMapRef.current).filter((path) =>
     content.projects.some((p) => (p.gallery || []).some((g) => g.src === path))
-    || ((content.bio && content.bio.working) || []).some((w) => w.img === path));
+    || ((content.bio && content.bio.working) || []).some((w) => w.img === path)
+    || (content.bio && content.bio.cvFile === path));
   const dirty = loadState === 'ok' && savedSnap.current != null
     && (snapOf(content, positions, entityPos) !== savedSnap.current || newImagePaths.length > 0);
 
@@ -241,6 +242,17 @@ function App() {
     const path = registerImage(ready, 'wip'); cb(path); rerender();
   };
 
+  // A new CV (PDF): staged like an image, uploaded on Save as
+  // cv/<artist>-<date>-cv.pdf (a second one the same day: …-cv-2.pdf)
+  const addCv = (file) => {
+    const artist = window.slugify((content.bio && content.bio.name) || 'Jaxon Stickler');
+    const path = 'images/cv/' + artist + '-' + new Date().toISOString().slice(0, 10) + '-cv.pdf';
+    const prev = imgMapRef.current[path];
+    if (prev && prev.url) URL.revokeObjectURL(prev.url);
+    imgMapRef.current[path] = { url: URL.createObjectURL(file), file, isVideo: false };
+    setContent((c) => ({ ...c, bio: { ...c.bio, cvFile: path } }));
+  };
+
   const addProject = (title, year, layoutKey) => {
     const preset = LAYOUT_PRESETS[layoutKey] || LAYOUT_PRESETS.portrait;
     let id = window.slugify(title);
@@ -304,12 +316,13 @@ function App() {
         let key = path.replace(/^images\//, ''), up;
         for (let n = 0; n < 50; n++) {
           up = await SB.storage.from('images').upload(key, map[path].file, {
-            upsert: false, cacheControl: '31536000', contentType: map[path].file.type || undefined });
+            upsert: false, cacheControl: '31536000',
+            contentType: /\.pdf$/i.test(key) ? 'application/pdf' : (map[path].file.type || undefined) });
           const taken = up.error && (String(up.error.statusCode) === '409' || /exist|duplicate/i.test(up.error.message || ''));
           if (!taken) break;
           key = key.replace(/(?:-(\d+))?(\.[^./]+)?$/, (m, num, ext) => '-' + ((Number(num) || 1) + 1) + (ext || ''));
         }
-        if (up.error) throw new Error('Image upload failed: ' + up.error.message);
+        if (up.error) throw new Error('Upload failed: ' + up.error.message);
         const { data: pub } = SB.storage.from('images').getPublicUrl(key);
         replace[path] = pub.publicUrl;
       }
@@ -317,6 +330,7 @@ function App() {
         const out = clone(c);
         (out.projects || []).forEach((p) => (p.gallery || []).forEach((g) => { if (replace[g.src]) g.src = replace[g.src]; }));
         ((out.bio && out.bio.working) || []).forEach((w) => { if (replace[w.img]) w.img = replace[w.img]; });
+        if (out.bio && replace[out.bio.cvFile]) out.bio.cvFile = replace[out.bio.cvFile];
         return out;
       };
       const out = swap(content);
@@ -379,7 +393,7 @@ function App() {
           <div>
             <SectionTitle sub="The live clock follows the timezone. The bio bubble appears on the About and Index pages.">Site & Bio</SectionTitle>
             <div style={{ marginBottom: 18 }}><window.LocationEditor location={content.location} onPatch={(patch) => setContent((c) => ({ ...c, location: { ...c.location, ...patch } }))} /></div>
-            <window.BioEditor bio={content.bio} imgMap={imgMapRef.current} onAddImage={addBioImage}
+            <window.BioEditor bio={content.bio} imgMap={imgMapRef.current} onAddImage={addBioImage} onAddCv={addCv}
               onPatch={(patch) => setContent((c) => ({ ...c, bio: { ...c.bio, ...patch } }))} />
           </div>}
 
@@ -431,7 +445,7 @@ function App() {
             <Card>
               <div style={{ marginBottom: 16, lineHeight: 1.7 }}>
                 <div><b>{projects.length}</b> projects</div>
-                <div><b>{newImageCount}</b> new image/video file(s) to upload this save</div>
+                <div><b>{newImageCount}</b> new file(s) to upload this save</div>
               </div>
               <button className="cms-btn" disabled={busy} onClick={publish}>{busy ? 'Saving…' : 'Save changes (publish live)'}</button>
               <ol style={{ margin: '20px 0 0 18px', color: 'var(--dim)', lineHeight: 1.9, maxWidth: 640 }}>
