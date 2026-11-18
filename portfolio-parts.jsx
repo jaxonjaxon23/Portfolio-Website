@@ -152,7 +152,15 @@ const CANVAS_VIDEO = (() => {
   } catch (_) { return false; }
 })();
 
-function CanvasVideo({ item, radius }) {
+// The small (400px) copy made at deploy for the projects board, if there is one
+function boardVideoSrc(item) {
+  return (window.MEDIA_VIDEO_THUMBS && window.MEDIA_VIDEO_THUMBS[item.src]) || item.src;
+}
+
+// small: on the projects board — the small copy, drawn 15 times a second at no
+// more than 1.5x sharpness (they show ~250px wide, so this looks the same for
+// a fraction of the work). Project pages: full size, every frame.
+function CanvasVideo({ item, radius, small = false }) {
   const ref = usePRef(null);
   const d = dimsFor(item) || videoShapes.get(item.src);
   usePEffect(() => {
@@ -161,22 +169,24 @@ function CanvasVideo({ item, radius }) {
     const v = document.createElement('video');   // never added to the page
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';   // full download once near (see warm below)
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.src = item.src;
+    v.src = small ? boardVideoSrc(item) : item.src;
     const hasRVFC = 'requestVideoFrameCallback' in v;
-    let alive = true, inView = false, cb = 0, raf = 0, lastT = -1;
+    let alive = true, inView = false, cb = 0, raf = 0, lastT = -1, lastPaint = -1e9;
     const paint = () => { if (v.readyState >= 2 && c.width) ctx.drawImage(v, 0, 0, c.width, c.height); };
+    const GAP = small ? 1000 / 15 - 4 : 0;   // ms between drawn frames
+    const paintFrame = (now) => { if (now - lastPaint >= GAP) { lastPaint = now; paint(); } };
     // canvas pixels = its on-screen size (max 2x), never more than the video has
     const size = () => {
       const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
-      const k = Math.min(window.devicePixelRatio || 1, 2);
+      const k = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
       let W = Math.round(w * k), H = Math.round(h * k);
       if (v.videoWidth && W > v.videoWidth) { H = Math.round(H * v.videoWidth / W); W = v.videoWidth; }
       if (W !== c.width || H !== c.height) { c.width = W; c.height = H; paint(); }
     };
     // paint each new video frame: requestVideoFrameCallback where supported,
     // otherwise a frame loop that only draws when the video has moved on
-    const onFrame = () => { cb = 0; paint(); if (alive) cb = v.requestVideoFrameCallback(onFrame); };
-    const tick = () => { raf = 0; if (v.currentTime !== lastT) { lastT = v.currentTime; paint(); } if (alive && !v.paused) raf = requestAnimationFrame(tick); };
+    const onFrame = (now) => { cb = 0; paintFrame(now); if (alive) cb = v.requestVideoFrameCallback(onFrame); };
+    const tick = (now) => { raf = 0; if (v.currentTime !== lastT) { lastT = v.currentTime; paintFrame(now); } if (alive && !v.paused) raf = requestAnimationFrame(tick); };
     if (hasRVFC) cb = v.requestVideoFrameCallback(onFrame);
     const start = () => {
       if (!alive || !inView || document.hidden) return;
@@ -222,10 +232,10 @@ function GalleryItem({ item, rounded, eager, preload, thumb, placeholder }) {
     const d = dimsFor(item) || videoShapes.get(item.src) || [4, 5];
     return <div aria-hidden="true" style={{ width: '100%', aspectRatio: d[0] + ' / ' + d[1], borderRadius: radius, background: 'rgba(255,255,255,0.04)' }} />;
   }
-  if (item.type === 'video' && CANVAS_VIDEO) return <CanvasVideo item={item} radius={radius} />;
+  if (item.type === 'video' && CANVAS_VIDEO) return <CanvasVideo item={item} radius={radius} small={!!thumb} />;
   if (item.type === 'video') {
     return (
-      <video src={item.src} aria-label={altFor(item)} autoPlay loop muted playsInline preload="metadata"
+      <video src={thumb ? boardVideoSrc(item) : item.src} aria-label={altFor(item)} autoPlay loop muted playsInline preload="metadata"
       ref={(el) => {
         if (!el) return;
         el.defaultMuted = true; el.muted = true; el.volume = 0;

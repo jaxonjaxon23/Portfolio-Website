@@ -5,6 +5,7 @@
 //   3. measures every image and makes smaller copies of it:
 //        thumbs/  640px  — the projects board (images show ~250px wide)
 //        sizes/   1280px / 1920px — project pages, picked by the browser
+//        vthumbs/ 400px silent video copies — the projects board
 //      File names include a hash of the image's bytes, so they can be cached
 //      forever: a changed image gets a new name.
 //   4. app.html: React (self-hosted, was unpkg) goes into build/vendor-<hash>.js
@@ -139,6 +140,56 @@ try {
   mediaJs = 'window.MEDIA_DIMS = ' + JSON.stringify(dims) + ';\nwindow.MEDIA_THUMBS = ' + JSON.stringify(thumbs) +
     ';\nwindow.MEDIA_SIZES = ' + JSON.stringify(sizes) + ';\n';
 } catch (e) { console.warn('images skipped: ' + e.message); }
+
+// ---- 3b: small video copies for the projects board --------------------------------
+// The board shows videos ~250px wide but decoding the full-size file costs the
+// same as on a project page. A 400px-wide, silent copy is a fraction of the
+// decoding work and download. Named by a hash of the video's bytes, so they can
+// be cached forever. Never fails the build: no copy → the original is used.
+async function processVideos() {
+  const { default: ffmpeg } = await import('ffmpeg-static');
+  const { execFile } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const run = (args) => new Promise((res, rej) => execFile(ffmpeg, args, { timeout: 180000 }, (err) => err ? rej(err) : res()));
+  const srcs = new Set();
+  const add = (c) => ((c && c.projects) || []).forEach((p) => (p.gallery || []).forEach((g) => {
+    if (g && g.type === 'video' && g.src) srcs.add(g.src);
+  }));
+  add(live);
+  try {
+    const vm = await import('node:vm');
+    const sandbox = { window: {} };
+    vm.runInNewContext(await readFile(path.join(ROOT, 'content.js'), 'utf8'), sandbox);
+    add(sandbox.window.SITE_CONTENT);
+  } catch (_) {}
+  await mkdir(path.join(OUT, 'vthumbs'), { recursive: true });
+  const out = {};
+  for (const src of srcs) {
+    try {
+      let buf;
+      if (/^https?:\/\//i.test(src)) {
+        const r = await fetch(src, { signal: AbortSignal.timeout(60000) });
+        if (!r.ok) continue;
+        buf = Buffer.from(await r.arrayBuffer());
+      } else {
+        buf = await readFile(path.join(ROOT, decodeURIComponent(src.replace(/^\/+/, ''))));
+      }
+      const name = 'vthumbs/' + hash(src + '|' + hash(buf), 16) + '.mp4';
+      const tmp = path.join(tmpdir(), 'vsrc-' + hash(src, 12) + path.extname(src.split('?')[0]) );
+      await writeFile(tmp, buf);
+      await run(['-y', '-loglevel', 'error', '-i', tmp, '-an', '-vf', "scale='min(400,iw)':-2",
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+        path.join(OUT, name)]);
+      await rm(tmp, { force: true });
+      out[src] = name;
+    } catch (e) { console.warn('video copy failed for ' + src + ': ' + e.message); }
+  }
+  console.log('videos: made ' + Object.keys(out).length + ' of ' + srcs.size + ' small board copies');
+  return out;
+}
+try {
+  mediaJs += 'window.MEDIA_VIDEO_THUMBS = ' + JSON.stringify(await processVideos()) + ';\n';
+} catch (e) { console.warn('video copies skipped: ' + e.message); }
 
 // ---- 4: app.html — vendor + one site bundle ------------------------------------
 const SCRIPT_TAG = /[ \t]*<script\b([^>]*)\bsrc="([^"]+)"([^>]*)><\/script>[ \t]*\r?\n?/g;

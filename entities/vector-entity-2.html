@@ -284,6 +284,8 @@
       var renderSet = animatedPaths.slice();
       animatedPaths.forEach(function (pp) { pp._inSet = true; });
       twitchLines.forEach(function (L) { if (!L.pathObj._inSet) { L.pathObj._inSet = true; renderSet.push(L.pathObj); } });
+      // the lines that ever move — the host page draws these in their own layer
+      svg.__movingPaths = renderSet.map(function (pp) { return pp.el; });
       if (!animatedNodes.length && !twitchLines.length) return;
 
       var activeEvents = [];

@@ -112,7 +112,10 @@ void main() {
   // was dropping frames elsewhere on the page. 30 also keeps an even cadence on
   // 60/120Hz displays (avoids judder).
   const TIERS = [
-    { cols: 560, dprCap: 1.5, fps: 30, drift: true },   // point count ∝ cols²
+    // drawn at 1× even on high-density screens: it's a soft glow of points, so
+    // 1× looks the same and costs about half as much as 1.5× (a 2× screen
+    // would otherwise draw 2.25× the pixels)
+    { cols: 560, dprCap: 1, fps: 30, drift: true },     // point count ∝ cols²
     { cols: 360, dprCap: 1,   fps: 30, drift: true },
     { cols: 360, dprCap: 1,   fps: 30, drift: false },  // last resort: redraw only while the pointer moves
   ];

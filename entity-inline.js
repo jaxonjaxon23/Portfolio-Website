@@ -60,6 +60,46 @@
     document.head.appendChild(el);
   }
 
+  // The browser repaints a whole <svg> whenever any one of its paths changes,
+  // so with ~100 moving lines among 1,300 every animation frame redrew all of
+  // them. The animator lists the lines it moves (svg.__movingPaths); those go
+  // into a second <svg> stacked exactly on top (same size, viewBox, styles and
+  // group transforms), and the still lines stay behind in a layer of their own
+  // that is painted once and then reused. Looks the same; only the moving
+  // layer is repainted. ?entitysplit=0 turns this off (for comparison).
+  var SPLIT = !/[?&]entitysplit=0/.test(location.search);
+  function splitLayers(container, svg) {
+    var moving = svg.__movingPaths;
+    if (!SPLIT || !moving || !moving.length) return;
+    // worth it only when most lines are still (the small entity: 35 of 1,317
+    // move); the large one is nearly all moving tendrils (25 of 28)
+    if (moving.length > svg.querySelectorAll("path").length / 2) return;
+    var top = svg.cloneNode(false);              // same attributes: viewBox, class, inline style
+    top.removeAttribute("id");
+    top.setAttribute("aria-hidden", "true");
+    svg.querySelectorAll("defs").forEach(function (d) { top.appendChild(d.cloneNode(true)); });
+    // rebuild each moving path's chain of parent groups (transforms, stroke
+    // and fill settings, classes) so it renders exactly as before
+    var clones = new Map();
+    clones.set(svg, top);
+    function cloneOf(el) {
+      if (clones.has(el)) return clones.get(el);
+      var parent = cloneOf(el.parentNode);
+      var c = el.cloneNode(false);
+      c.removeAttribute("id");
+      parent.appendChild(c);
+      clones.set(el, c);
+      return c;
+    }
+    moving.forEach(function (p) { if (p.parentNode) cloneOf(p.parentNode).appendChild(p); });
+    if (getComputedStyle(container).position === "static") container.style.position = "relative";
+    top.style.position = "absolute";
+    top.style.left = "0"; top.style.top = "0";
+    svg.style.willChange = "transform";          // keep the still layer's pixels cached
+    top.style.willChange = "transform";
+    container.appendChild(top);
+  }
+
   window.mountEntity = function (container, url) {
     if (!container) return Promise.resolve();
     if (container.__entityMounted && container.querySelector("svg.fig-entity")) return Promise.resolve();
@@ -93,6 +133,7 @@
       code = code.replace(/document\s*\.\s*getElementById\(\s*["']entity["']\s*\)/g, "__ENTITY_EL__");
       try {
         (new Function("__ENTITY_EL__", code))(svg);
+        splitLayers(container, svg);
       } catch (e) {
         if (window.console) console.warn("[entity] animator failed for " + url, e);
       }
