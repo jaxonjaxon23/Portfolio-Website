@@ -313,10 +313,15 @@ function ProjectEditor({ project, imgMap, onPatch, onAddImages, onDelete }) {
       </div>
       <Field label="Collaborator (optional)"><Text value={project.collab} onChange={(v) => set('collab', v)} placeholder="e.g. Amber McCartney" /></Field>
       <Field label="Credit links"
-        hint="Each name listed here becomes a clickable link wherever it appears in the Client or Collaborator text. Use a website or an @instagram handle. Any @handle written in that text links to Instagram automatically.">
+        hint="Each name listed here becomes a clickable link wherever it appears in the Client or Collaborator text, or in Credits. Use a website or an @instagram handle. Any @handle written in that text links to Instagram automatically.">
         <CreditLinksEditor links={project.creditLinks} onChange={(v) => set('creditLinks', v)} />
       </Field>
-      <Field label="Client / context (optional)"><Text value={project.client} onChange={(v) => set('client', v)} /></Field>
+      <Field label="Client (optional)" hint="Who commissioned the work. People who helped make it go in Credits.">
+        <Text value={project.client} onChange={(v) => set('client', v)} />
+      </Field>
+      <Field label="Credits (optional)" hint="One per line: photography, fabrication, dyeing, funding and so on. Shown under the description.">
+        <Area value={project.credits} rows={3} onChange={(v) => set('credits', v)} />
+      </Field>
       <Field label="Medium / materials (optional)"><Area value={project.medium} rows={2} onChange={(v) => set('medium', v)} /></Field>
       <Field label="Keywords"><KeywordsEditor value={project.keywords} onChange={(v) => set('keywords', v)} /></Field>
       <Field label="Images on the projects page"

@@ -20,16 +20,24 @@ const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sa
 // ---------------------------------------------------------------- page addresses
 // Real URLs so every page can be linked to and indexed: "/" (projects index),
 // "/about", "/work/<id>". Old "/#<id>" links are converted on load.
+// The CV text arrives in the page itself at /cv (api/page.js, from cv.md or the
+// CMS). React replaces that HTML, so keep a copy for the CV page to show.
+const CV_HTML = (() => {
+  if (location.pathname.replace(/\/+$/, '') !== '/cv') return '';
+  const el = document.querySelector('#root .seo-prerender article');
+  return el ? el.innerHTML : '';
+})();
 function viewFromLocation() {
   const legacy = location.hash.slice(1);
   if (legacy) return decodeURIComponent(legacy);
   const p = location.pathname.replace(/\/+$/, '');
   if (p === '/about') return 'about';
+  if (p === '/cv' && CV_HTML) return 'cv';
   const m = /^\/work\/([^/]+)$/.exec(p);
   return m ? decodeURIComponent(m[1]) : 'index';
 }
 function pathForView(v) {
-  return v === 'index' ? '/' : v === 'about' ? '/about' : '/work/' + encodeURIComponent(v);
+  return v === 'index' ? '/' : v === 'about' ? '/about' : v === 'cv' ? '/cv' : '/work/' + encodeURIComponent(v);
 }
 function navigate(v) {
   const path = pathForView(v);
@@ -227,6 +235,9 @@ function CanvasVideo({ item, radius, small = false }) {
 
 function GalleryItem({ item, rounded, eager, preload, thumb, placeholder }) {
   const radius = rounded ? 4 : 0;
+  // GIFs play as silent looping video (made at deploy — a fraction of the size)
+  const clip = item.type === 'image' && window.MEDIA_CLIPS && window.MEDIA_CLIPS[item.src];
+  if (clip) item = { ...item, type: 'video', src: clip, alt: altFor(item), dims: dimsFor(item) };
   if (placeholder && (item.type === 'image' || item.type === 'video')) {
     // column far off-screen: keep the space, drop the pixels (frees memory)
     const d = dimsFor(item) || videoShapes.get(item.src) || [4, 5];
@@ -298,6 +309,7 @@ function dimsFor(item) {
 // How wide a project-page image shows: phones ~full width; desktop up to the
 // 1180px gallery beside the 408px info column.
 const GALLERY_SIZES = '(max-width: 767px) calc(100vw - 32px), min(1180px, calc(100vw - 432px))';
+window.GALLERY_SIZES = GALLERY_SIZES;   // the loading screen (app.html) preloads the same copies
 function FadeImage({ item, radius, eager, preload, thumb }) {
   const src = thumb && window.thumbFor ? window.thumbFor(item.src) : item.src;
   const [shown, setShown] = usePState(() => loadedSrcs.has(src));

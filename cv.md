@@ -6,14 +6,15 @@ Designer and artist working across objects, bodies, and sites — taking project
 
 ## Work
 
+- 2026 — Lucy McRae — Art Director/Web Designer — Los Angeles
+- 2026 — Altar Space — Designer/Artist — Melbourne
 - 2026 — Aitor Throup — Designer/Artist — London
 - 2026 — Superflux — Designer/Maker — London · Weltmuseum project
-- 2025 — Soft Centre — Artist — Sydney
 - 2025 — Superflux — Junior Designer/Maker — London · Design Museum project
 - 2024 — AliveForm — Consulting project — Japan
 - 2024 — Mutani.io — Digital Patternmaker — Antwerp
 - 2023–24 — Sruli Recht — Assistant Designer — Melbourne
-- 2022–23 — Indeterminate Incandescence — Costume Designer — Melbourne · Dir. Raphael Lindzhendao
+- 2022–23 — Indeterminate Incandescence — Costume Designer — Melbourne · Dir. Raphael Linzhendao
 - 2022 — Templa Projects — 3D Designer — Melbourne
 - 2022 — Savic Motorcycles — Junior Clothing Designer — Melbourne
 
@@ -26,7 +27,8 @@ Designer and artist working across objects, bodies, and sites — taking project
 
 ### Independent practice
 
-- Soft Centre 2026 — Sydney, 2025
+- POLLEN, 90mil — Berlin, 2026
+- Soft Centre 2025 — Sydney, 2025
 - Radiant Pavilion: Closer Agencies, group exhibition — Melbourne, 2024
 - GUIDING WYRM CORE SIGNALS, group exhibition — Melbourne, 2024
 - Odious Rot, Issue #3 — London, 2023

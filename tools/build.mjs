@@ -6,6 +6,7 @@
 //        thumbs/  640px  — the projects board (images show ~250px wide)
 //        sizes/   1280px / 1920px — project pages, picked by the browser
 //        vthumbs/ 400px silent video copies — the projects board
+//        clips/   GIFs as silent video — project pages (+ a vthumbs/ copy)
 //      File names include a hash of the image's bytes, so they can be cached
 //      forever: a changed image gets a new name.
 //   4. app.html: React (self-hosted, was unpkg) goes into build/vendor-<hash>.js
@@ -20,6 +21,7 @@ import { transformAsync } from '@babel/core';
 import { transform as esbuild } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fetchLiveContent, contentJs } from './content-snapshot.mjs';
 
@@ -66,6 +68,16 @@ if (live) await writeFile(path.join(OUT, 'content.js'), contentJs(live));
 // page can reserve each image's shape before it loads, and show a copy no
 // bigger than it needs. Never fails the build: an image without copies just
 // falls back to the original.
+// silent H.264 copy of a video or GIF (input file → output file)
+async function toMp4(input, output, { width, crf, preset }) {
+  const { default: ffmpeg } = await import('ffmpeg-static');
+  const { execFile } = await import('node:child_process');
+  await new Promise((res, rej) => execFile(ffmpeg, ['-y', '-loglevel', 'error', '-i', input, '-an',
+    '-vf', "scale='trunc(min(" + width + ",iw)/2)*2':-2", '-c:v', 'libx264', '-preset', preset, '-crf', String(crf),
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output], { timeout: 180000 }, (err) => err ? rej(err) : res()));
+}
+const clips = {}, clipThumbs = {};   // GIF → its video; that video → its small board copy
+
 async function processImages() {
   const { default: sharp } = await import('sharp');
   const vm = await import('node:vm');
@@ -86,6 +98,8 @@ async function processImages() {
   const SIZES = [1280, 1920];   // project pages: phones/1x laptops, then larger screens
   await mkdir(path.join(OUT, 'thumbs'), { recursive: true });
   await mkdir(path.join(OUT, 'sizes'), { recursive: true });
+  await mkdir(path.join(OUT, 'clips'), { recursive: true });
+  await mkdir(path.join(OUT, 'vthumbs'), { recursive: true });
   const dims = {}, thumbs = {}, sizes = {};
   const one = async (src) => {
     try {
@@ -110,6 +124,24 @@ async function processImages() {
           .webp({ quality: animated ? 70 : quality, effort: 4 }).toFile(path.join(OUT, name));
         return name;
       };
+      // GIF → silent looping video, as the site's other loops (a 17 MB GIF →
+      // ~0.1 MB on the board), plus a still for places that need a picture.
+      // If that fails, the animated WebP copies below are used instead.
+      if (m.format === 'gif' && animated) {
+        const tmp = path.join(tmpdir(), 'gif-' + base + '.gif');
+        try {
+          const full = 'clips/' + base + '.mp4', small = 'vthumbs/' + base + '.mp4', still = 'thumbs/' + base + '.webp';
+          await writeFile(tmp, buf);
+          await Promise.all([
+            toMp4(tmp, path.join(OUT, full), { width: SIZES[0], crf: 28, preset: 'medium' }),
+            toMp4(tmp, path.join(OUT, small), { width: 400, crf: 27, preset: 'veryfast' }),
+            sharp(buf, { failOn: 'none' }).resize({ width: THUMB_W, withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(OUT, still)),
+          ]);
+          clips[src] = full; clipThumbs[full] = small; thumbs[src] = still;
+          return;
+        } catch (e) { console.warn('GIF to video failed for ' + src + ': ' + e.message); }
+        finally { await rm(tmp, { force: true }); }
+      }
       // animated → animated WebP (keeps every frame; a 16.9 MB GIF → ~1.9 MB)
       thumbs[src] = await copy(Math.min(THUMB_W, dims[src][0]), 'thumbs', 78);
       const list = [];
@@ -147,10 +179,6 @@ try {
 // decoding work and download. Named by a hash of the video's bytes, so they can
 // be cached forever. Never fails the build: no copy → the original is used.
 async function processVideos() {
-  const { default: ffmpeg } = await import('ffmpeg-static');
-  const { execFile } = await import('node:child_process');
-  const { tmpdir } = await import('node:os');
-  const run = (args) => new Promise((res, rej) => execFile(ffmpeg, args, { timeout: 180000 }, (err) => err ? rej(err) : res()));
   const srcs = new Set();
   const add = (c) => ((c && c.projects) || []).forEach((p) => (p.gallery || []).forEach((g) => {
     if (g && g.type === 'video' && g.src) srcs.add(g.src);
@@ -177,9 +205,7 @@ async function processVideos() {
       const name = 'vthumbs/' + hash(src + '|' + hash(buf), 16) + '.mp4';
       const tmp = path.join(tmpdir(), 'vsrc-' + hash(src, 12) + path.extname(src.split('?')[0]) );
       await writeFile(tmp, buf);
-      await run(['-y', '-loglevel', 'error', '-i', tmp, '-an', '-vf', "scale='min(400,iw)':-2",
-        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-        path.join(OUT, name)]);
+      await toMp4(tmp, path.join(OUT, name), { width: 400, crf: 27, preset: 'veryfast' });
       await rm(tmp, { force: true });
       out[src] = name;
     } catch (e) { console.warn('video copy failed for ' + src + ': ' + e.message); }
@@ -187,8 +213,9 @@ async function processVideos() {
   console.log('videos: made ' + Object.keys(out).length + ' of ' + srcs.size + ' small board copies');
   return out;
 }
+mediaJs += 'window.MEDIA_CLIPS = ' + JSON.stringify(clips) + ';\nwindow.MEDIA_VIDEO_THUMBS = ' + JSON.stringify(clipThumbs) + ';\n';
 try {
-  mediaJs += 'window.MEDIA_VIDEO_THUMBS = ' + JSON.stringify(await processVideos()) + ';\n';
+  mediaJs += 'Object.assign(window.MEDIA_VIDEO_THUMBS, ' + JSON.stringify(await processVideos()) + ');\n';
 } catch (e) { console.warn('video copies skipped: ' + e.message); }
 
 // ---- 4: app.html — vendor + one site bundle ------------------------------------

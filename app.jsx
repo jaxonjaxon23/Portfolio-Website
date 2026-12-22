@@ -72,6 +72,41 @@ const THEME_ICON = { dark: '◑', light: '◐', alarm: '●' };
 
 const NO_HOVER = () => {};
 
+// An address that doesn't exist (mistyped, or a renamed/removed project)
+function NotFoundPage({ locationStyle, mobile }) {
+  const box = {
+    background: 'rgba(0,0,0,var(--bubble-op,1))', color: '#fff', fontFamily: FONT, fontSize: 12, lineHeight: 1.5,
+    ...(mobile ? { padding: '20px 24px 28px' } : { position: 'fixed', left: 24, top: 252, width: 345, boxSizing: 'border-box', borderRadius: 15, padding: '22px 24px', zIndex: 24 }),
+  };
+  return (
+    <main>
+      <BioShort locationStyle={locationStyle} top={19} mobile={mobile} contact={false} />
+      <div style={box}>
+        <h1 style={{ margin: 0, fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: 15, lineHeight: 1.2, letterSpacing: '0.02em' }}>Page not found</h1>
+        <p style={{ marginTop: 12, opacity: 0.92 }}>There's no project at this address. It may have been renamed or removed.</p>
+        <ViewLink to="index" style={{ display: 'inline-block', marginTop: 8, padding: '8px 0', textDecoration: 'underline', textUnderlineOffset: 3 }}>See all projects</ViewLink>
+      </div>
+    </main>);
+}
+
+// /cv — the CV as a readable page (its text comes with the page: see CV_HTML)
+function CvPage({ locationStyle, mobile }) {
+  const bio = (window.SITE_CONTENT && window.SITE_CONTENT.bio) || {};
+  return (
+    <main style={{ paddingBottom: 90 }}>
+      <BioShort locationStyle={locationStyle} top={19} mobile={mobile} contact={false} />
+      <div style={{
+        position: 'relative', zIndex: 1, background: 'rgba(0,0,0,var(--bubble-op,1))', color: '#fff',
+        fontFamily: FONT, fontSize: 13, lineHeight: 1.55, boxSizing: 'border-box',
+        ...(mobile ? { padding: '8px 24px 28px' } : { marginLeft: 408, marginRight: 24, marginTop: 19, maxWidth: 720, borderRadius: 15, padding: '28px 32px' }),
+      }}>
+        <a href={bio.cvFile || 'assets/Jaxon_Stickler_CV.pdf'} target="_blank" rel="noopener" data-clickable
+          style={{ display: 'inline-block', padding: '8px 0', color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>Open the CV as a PDF</a>
+        <div className="cv-text" dangerouslySetInnerHTML={{ __html: CV_HTML }} />
+      </div>
+    </main>);
+}
+
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const isMobile = useMobile();
@@ -163,10 +198,12 @@ function App() {
   // otherwise every column crossed while scrolling re-rendered the whole page.
   const indexHover = t.indexCardMode === 'off' ? setHovered : NO_HOVER;
 
-  const project = view !== 'about' && view !== 'index' ?
-  window.PROJECTS.find((p) => p.id === view) : null;
   const isIndex = view === 'index';
-  const isAbout = !project && !isIndex;
+  const isAbout = view === 'about';
+  const isCv = view === 'cv';
+  const project = !isAbout && !isIndex && !isCv ?
+  window.PROJECTS.find((p) => p.id === view) : null;
+  const notFound = !isIndex && !isAbout && !isCv && !project;
 
   // Project pages: the gallery covers the background, so freeze the depth
   // cloud on its last frame instead of redrawing it every frame.
@@ -184,6 +221,18 @@ function App() {
     return () => clearTimeout(t);
   }, [isMobile, aboutSeen]);
 
+  // The projects board stays mounted once opened. When a visitor lands on
+  // another page first, hold it back until that page has settled, so its
+  // images and videos don't compete with the page being looked at.
+  const [boardSeen, setBoardSeen] = useState(isIndex);
+  useEffect(() => { if (isIndex) setBoardSeen(true); }, [isIndex]);
+  useEffect(() => {
+    if (isMobile || boardSeen) return;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+    const t = setTimeout(() => idle(() => setBoardSeen(true)), 6000);
+    return () => clearTimeout(t);
+  }, [isMobile, boardSeen]);
+
   // Page title per view (tabs, bookmarks, and how search engines label the page)
   useEffect(() => {
     const bio = (window.SITE_CONTENT && window.SITE_CONTENT.bio) || {};
@@ -191,6 +240,8 @@ function App() {
     document.title = project
       ? displayTitle(project.title) + (project.year ? ' (' + project.year + ')' : '') + ' — ' + name
       : isAbout ? 'About — ' + name
+      : isCv ? 'CV — ' + name
+      : notFound ? 'Page not found — ' + name
       : name + ' — ' + (bio.role || 'Designer/Artist');
   }, [view]);
   useEffect(() => {
@@ -260,7 +311,7 @@ function App() {
       }
 
       {/* Index stays mounted so its images never re-load when returning */}
-      {!isMobile &&
+      {!isMobile && (boardSeen || isIndex) &&
       <KeepAlive active={isIndex}>
           <IndexGrid
           cardMode={t.indexCardMode}
@@ -291,7 +342,10 @@ function App() {
       <ProjectPage key={project.id} p={project} locationStyle={t.locationStyle} mobile={isMobile} />
       }
 
-      <Footer left={footerLeft} navPosition={t.navPosition} />
+      {notFound && <NotFoundPage locationStyle={t.locationStyle} mobile={isMobile} />}
+      {isCv && <CvPage locationStyle={t.locationStyle} mobile={isMobile} />}
+
+      {!(isCv && isMobile) && <Footer left={footerLeft} navPosition={t.navPosition} />}
 
       <button id="theme-toggle" title="Switch theme: dark / light / alarm"
       aria-label={'Theme: ' + THEME_LABEL[theme] + '. Switch theme'}

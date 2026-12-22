@@ -76,6 +76,8 @@ uptime pinger:
   to the bundled `content.js` if Supabase is unreachable.
 - `content.js` — fallback snapshot of the live content. Refreshed on every
   deploy; `npm run snapshot` refreshes the repo copy.
+- `cv.md` — the CV text shown at /cv and read by search engines. Update it when
+  the CV PDF changes (or fill in the CMS's CV text, which takes priority).
 - `shared.js` — text rules (titles, image descriptions, links, credits) used by
   both the site and the crawler pages in `api/`.
 - `admin*.{html,jsx}` — the CMS. Only you use it (sign-in required to save).

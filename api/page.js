@@ -4,8 +4,8 @@
 //   • JSON-LD (Person + the projects as CreativeWorks)
 //   • the bio / project / CV text as plain HTML inside #root — React replaces it
 //     the moment the app starts, so visitors see the site exactly as before.
-// "/cv" is for crawlers only: nothing on the site links to it (the app shows
-// the projects index there). Any failure falls back to the plain app.html.
+// "/cv" isn't linked from the site's menu; the app shows this same text there
+// (CvPage in app.jsx). Any failure falls back to the plain app.html.
 
 const S = require('./_site');
 
@@ -62,6 +62,7 @@ function creativeWork(p, c) {
     image: imgs.slice(0, 6).map((g) => ({ '@type': 'ImageObject', contentUrl: S.abs(g.src), caption: S.altText(c, p, g) })),
     creator: { '@id': S.SITE + '/#person', name: S.artist(c) },
     contributor: S.plain(p.collab) || undefined,
+    creditText: S.plain(p.credits).replace(/\s*\n\s*/g, '; ') || undefined,
     sourceOrganization: S.plain(p.client) || undefined,
   };
 }
@@ -85,6 +86,12 @@ function bioHtml(c, headingTag) {
   ].join('');
 }
 
+// the project's Credits field, one credit per line
+function creditLinesHtml(p) {
+  const lines = String(p.credits || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return lines.length ? '<p>Credits: ' + lines.map((l) => S.creditHtml(l, p)).join('<br />') + '</p>' : '';
+}
+
 // year, then client and collaborators with their credit links
 function creditsHtml(p) {
   return (p.year ? '<p>' + S.esc(p.year) + '</p>' : '') +
@@ -97,6 +104,7 @@ function projectSummaryHtml(p) {
     creditsHtml(p) +
     (p.medium ? '<p>Medium: ' + S.esc(S.plain(p.medium)) + '</p>' : '') +
     S.paras(p.desc).map((t) => '<p>' + S.esc(t) + '</p>').join('') +
+    creditLinesHtml(p) +
     ((p.keywords || []).length ? '<p>Keywords: ' + S.esc(p.keywords.join(', ')) + '</p>' : '') +
     '</article>';
 }
@@ -160,6 +168,7 @@ function workPage(c, p) {
       creditsHtml(p) +
       (p.medium ? '<p>Medium: ' + S.esc(S.plain(p.medium)) + '</p>' : '') +
       S.paras(p.desc).map((x) => '<p>' + S.esc(x) + '</p>').join('') +
+      creditLinesHtml(p) +
       ((p.keywords || []).length ? '<p>Keywords: ' + S.esc(p.keywords.join(', ')) + '</p>' : '') +
       // hidden: crawlers read the images and their descriptions, but a visitor's
       // browser skips them (hidden lazy images never load) — the app shows its

@@ -39,6 +39,7 @@ module.exports = async function handler(req, res) {
     if (cr.length) lines.push(cr.join(' · '), '');
     if (p.medium) lines.push('Medium: ' + S.plain(p.medium), '');
     S.paras(p.desc).forEach((t) => lines.push(t, ''));
+    if (S.plain(p.credits)) lines.push('Credits: ' + S.plain(p.credits).replace(/\s*\n\s*/g, '; '), '');
     if ((p.keywords || []).length) lines.push('Keywords: ' + p.keywords.join(', '), '');
   });
   if (updatedAt) lines.push('---', '', 'Content last updated: ' + String(updatedAt).slice(0, 10));

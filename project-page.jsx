@@ -65,6 +65,12 @@ function ProjectInfo({ p, top, mobile = false }) {
           <RichText text={p.desc} />
         </div>
       )}
+      {p.credits && String(p.credits).trim() && (
+        <div style={{ marginTop: 14, opacity: 0.8 }}>
+          <div>Credits:</div>
+          <CreditText text={p.credits} project={p} />
+        </div>
+      )}
       {p.links && p.links.length > 0 && (
         <div style={{ marginTop: 10 }}>
           {p.links.map((l, i) => {

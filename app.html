@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://egqrjazzcfyaaelniwos.supabase.co" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 <link rel="preload" href="assets/fonts/bluunext/bluunext-bold-webfont.woff2" as="font" type="font/woff2" crossorigin />
 <style>
@@ -28,6 +29,13 @@
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   img { user-select: none; }
+  /* /cv page text */
+  .cv-text h2 { font-family: 'BluuNext', Georgia, serif; font-size: 21px; line-height: 1.2; margin: 14px 0 8px; }
+  .cv-text h3 { font-size: 13px; font-weight: 700; margin: 26px 0 8px; }
+  .cv-text h4 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; opacity: 0.8; }
+  .cv-text p { margin: 0 0 8px; }
+  .cv-text ul { list-style: none; }
+  .cv-text li { padding: 3px 0; }
   /* ---- light mode: invert the whole page, but keep real photo/video media true-colour ---- */
   html.light-mode { filter: invert(1) hue-rotate(180deg); }
   html.light-mode img,
@@ -144,23 +152,33 @@
     }, 320);
   }
   function preload() {
-    // Preload exactly the images the projects page shows first, in the same
-    // order it shows them (index column order, each column's gallery order and
-    // preview count), so the page appears complete instead of images popping in.
-    // Only the first screen gates the preloader: 3 columns on phones, 6 on
-    // desktop. Later columns load as they're scrolled to (and fade in).
+    // Wait only for what the page being opened shows first:
+    //   projects board — its first columns, in the order it shows them (3 on
+    //     phones, 6 on desktop), so images don't pop in; later columns load as
+    //     they're scrolled to (and fade in)
+    //   project page   — that project's first two images
+    //   About, CV, unknown address — no images
     var urls = [];
+    var page = location.pathname.replace(/\/+$/, '');
+    var work = /^\/work\/([^/]+)$/.exec(page), workId = '';
+    try { workId = work ? decodeURIComponent(work[1]) : ''; } catch (_) {}
+    var isClip = function (g) { return !!(window.MEDIA_CLIPS && window.MEDIA_CLIPS[g.src]); };   // GIFs shown as video
     var GLOBAL_LIMIT = 6; // matches TWEAK_DEFAULTS.imageLimit
     var FIRST_COLUMNS = window.innerWidth < 768 ? 3 : 6;
     try {
       // order, gallery order and preview counts all come from the CMS content
-      (window.PROJECTS || []).slice(0, FIRST_COLUMNS).forEach(function (p) {
+      if (work) (window.PROJECTS || []).forEach(function (p) {
+        if (p.id === workId) (p.gallery || []).slice(0, 2).forEach(function (g) {
+          if (g && g.type === 'image' && g.src && !isClip(g)) urls.push({ src: g.src, dims: g.dims || (window.MEDIA_DIMS || {})[g.src] });
+        });
+      });
+      else if (page !== '/about' && page !== '/cv') (window.PROJECTS || []).slice(0, FIRST_COLUMNS).forEach(function (p) {
         if (!p || !p.gallery) return;
         var count = p.previewCount > 0 ? p.previewCount : GLOBAL_LIMIT;
         if (window.LITE) count = Math.min(count, window.LITE_IMAGES || 2);
         p.gallery.slice(0, count).forEach(function (g) {
           // the projects page shows the small copies — preload those
-          if (g && g.type === 'image' && g.src) urls.push(window.thumbFor ? window.thumbFor(g.src) : g.src);
+          if (g && g.type === 'image' && g.src && !isClip(g)) urls.push(window.thumbFor ? window.thumbFor(g.src) : g.src);
         });
       });
     } catch (e) {}
@@ -169,8 +187,8 @@
     var frames = [];
     var total = urls.length + frames.length, loaded = 0;
     if (!total) { finish(); return; }
-    // hard cap so a slow/missing asset can't trap the user (full preload is large)
-    var cap = setTimeout(finish, 8000);
+    // hard cap so a slow/missing asset can't trap the user
+    var cap = setTimeout(finish, 5000);
     function tick() {
       loaded++;
       realPct = Math.round((loaded / total) * 100);
@@ -178,7 +196,12 @@
     }
     urls.forEach(function (u) {
       var im = new Image();
-      im.onload = tick; im.onerror = tick; im.src = u;
+      im.onload = tick; im.onerror = tick;
+      if (typeof u === 'string') { im.src = u; return; }
+      // project page: same choice of copy as the page itself makes (FadeImage)
+      var set = u.dims && window.srcsetFor && window.srcsetFor(u.src, u.dims[0]);
+      if (set) { im.sizes = window.GALLERY_SIZES || '100vw'; im.srcset = set; }
+      im.src = u.src;
     });
     var warm = document.createElement('div');
     warm.setAttribute('aria-hidden', 'true');
@@ -204,8 +227,9 @@
       setTimeout(go, 7000);
     }
   }
-  if (document.readyState === 'complete') startPreload();
-  else window.addEventListener('load', startPreload);
+  // start right away: waiting for the page's "load" event also waited for the
+  // background picture and every image already on the page
+  startPreload();
 })();
 </script>
 </body>

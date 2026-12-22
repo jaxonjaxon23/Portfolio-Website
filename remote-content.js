@@ -60,8 +60,8 @@
     done();
   }
 
-  // safety: never let a slow network block the site for more than 6s
-  var timer = setTimeout(function () { finish(cached()); }, 6000);
+  // safety: never let a slow network block the site for more than 4s
+  var timer = setTimeout(function () { finish(cached()); }, 4000);
 
   fetch(url.replace(/\/+$/, '') + '/rest/v1/content?id=eq.1&select=data', {
     headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' },

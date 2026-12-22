@@ -151,6 +151,18 @@ if (!exe) {
     check(about && about.entities >= 2, 'animated entities appear');
     noErrors('about page');
 
+    // unknown address and the CV page (desktop, then phone)
+    const special = async (label) => {
+      await send('Page.navigate', { url: BASE + '/work/no-such-project-xyz' });
+      check(await waitFor(`!document.getElementById('preloader') && /not found/i.test((document.querySelector('h1') || {}).textContent || '') && [...document.querySelectorAll('main a[href="/"]')].some((a) => /all projects/i.test(a.textContent))`), label + 'unknown project shows a way back');
+      errors = errors.filter((e) => !/404/.test(e));   // the page itself answers 404, as it should
+      noErrors(label + 'unknown project');
+      await send('Page.navigate', { url: BASE + '/cv' });
+      check(await waitFor(`!document.getElementById('preloader') && ((document.querySelector('.cv-text') || {}).textContent || '').length > 500`), label + 'CV page shows the CV');
+      noErrors(label + 'CV page');
+    };
+    await special('');
+
     // phone layout
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -160,6 +172,7 @@ if (!exe) {
     check(await waitFor(`!!document.querySelector('h1')`, 20000), 'phone: project page loads');
     await sleep(800);
     noErrors('phone layout');
+    await special('phone: ');
     await send('Emulation.clearDeviceMetricsOverride'); await send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
     // CMS (sign-in screen + editor code loaded)

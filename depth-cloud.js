@@ -3,7 +3,7 @@
 
 (function () {
   const CONFIG = {
-    scene:   'images/about/scene.jpg',
+    scene:   'images/about/scene-1600.webp',   // 1600px copy of scene.jpg: the dot grid is only 600 wide
     depth:   'images/about/scene_depth.png',
     cols:    600,                  // point grid width; higher = smoother
     zScale:  0.55,
