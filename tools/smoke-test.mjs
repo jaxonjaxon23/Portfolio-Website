@@ -180,7 +180,11 @@ if (!exe) {
     check(await waitFor(`document.querySelectorAll('input').length >= 2 && typeof window.ProjectEditor === 'function'`, 15000), 'CMS loads');
     await sleep(1000);
     noErrors('CMS');
+    // ask the browser itself to quit: on Windows Edge hands over to a second
+    // process, so killing the one started here would leave it running
+    await Promise.race([send('Browser.close'), sleep(3000)]);
     ws.close();
+    await sleep(500);
   }
 }
 

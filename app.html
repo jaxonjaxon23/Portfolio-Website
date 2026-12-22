@@ -12,7 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://egqrjazzcfyaaelniwos.supabase.co" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<!-- media="print" until loaded: a normal stylesheet link would hold back every script below it -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 <link rel="preload" href="assets/fonts/bluunext/bluunext-bold-webfont.woff2" as="font" type="font/woff2" crossorigin />
 <style>
   /* BluuNext by Jean-Baptiste Morizot / Velvetyne — SIL OFL 1.1 (assets/fonts/bluunext/OFL_BluuNext.txt) */
@@ -75,7 +76,7 @@
     position: fixed; inset: 0; z-index: 100000;
     background: var(--bg-color, #0b0c0d); display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
-    transition: opacity .6s ease; cursor: none;
+    transition: opacity .35s ease; cursor: none;
   }
   #preloader.hidden { opacity: 0; pointer-events: none; }
   #preloader .pl-label {
@@ -148,8 +149,8 @@
     if (done) return; done = true;
     setTimeout(function () {
       pre.classList.add('hidden');
-      setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 700);
-    }, 320);
+      setTimeout(function () { if (pre.parentNode) pre.parentNode.removeChild(pre); }, 400);
+    }, 100);
   }
   function preload() {
     // Wait only for what the page being opened shows first:

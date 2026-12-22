@@ -13,7 +13,8 @@ window.SITE_CONTENT = {
     "name": "Jaxon Stickler",
     "role": "Designer/Artist",
     "email": "jaxonstickler@gmail.com",
-    "cvFile": "assets/Jaxon_Stickler_CV.pdf",
+    "cvFile": "https://egqrjazzcfyaaelniwos.supabase.co/storage/v1/object/public/images/cv/jaxon-stickler-2026-11-10-cv-2.pdf",
+    "cvText": "",
     "openTo": "Open to collaborative projects, commissions and design/art services.",
     "working": [
       {
@@ -21,14 +22,81 @@ window.SITE_CONTENT = {
         "text": "embodied machine workflows"
       }
     ],
+    "profiles": "https://www.linkedin.com/in/jaxon-stickler-321361214/",
     "instagram": "@jaxonstickler",
     "statement": "Blessed & Cursed artefacts for a collapsing world.\n\nCombining digital fabrication with raw & reclaimed materials, working at the scale of objects, bodies & sites, my work engages the darkness & otherness of ecological & technological systems to visualize new futures.",
     "instagramUrl": "https://instagram.com/jaxonstickler"
   },
   "projects": [
     {
+      "id": "bloom",
+      "desc": "Horn Flare / Front Firing Exhausts design & fabrication for Altar Space\n\nUtilizing the drivers from Altar Space’s decommissioned spatial sound system, [+-]bloom reconfigures an existing system into an evolving ecosystem.\n\nTwo mirrored 160L sealed enclosures form a three-way, multiple-entry horn, with dual 15” woofers and a 1.4” compression driver. The front firing exhausts, designed in reference to JMOD’s multiple-entry horn, work to sum mid and low frequency drivers creating a single-point acoustic centre without the lobing or phase issues of spaced multi-way systems.\nDesigned primarily for front-of-house use, each enclosure can be detached and redeployed as part of a larger system, mid-bass, mid-high or kick, depending on the configuration.\nAn adaptive system which plans for redundancy.\n\n[+-]bloom is an ongoing exploration of where the technical ends and the organic begins.",
+      "main": {
+        "h": 300,
+        "w": 220,
+        "src": ""
+      },
+      "sats": [],
+      "year": "2026",
+      "title": "[+-]bloom",
+      "client": "Altar Space",
+      "collab": "Altar Space",
+      "medium": "(18mm Milled Birch Plywood, Fibreglass, Epoxy, 3D Printed PET-G, Enamel Paint, Rubber, Stainless Steel)",
+      "credits": "System Design and Tuning - Ohmi\nCabinet Technical Fabrication - d duàn 段耀钦",
+      "gallery": [
+        {
+          "src": "https://egqrjazzcfyaaelniwos.supabase.co/storage/v1/object/public/images/bloom/bloom-jaxon-stickler-1.webp",
+          "dims": [
+            2048,
+            2560
+          ],
+          "type": "image"
+        },
+        {
+          "src": "https://egqrjazzcfyaaelniwos.supabase.co/storage/v1/object/public/images/bloom/bloom-jaxon-stickler-3.webp",
+          "dims": [
+            2048,
+            2560
+          ],
+          "type": "image"
+        },
+        {
+          "src": "https://egqrjazzcfyaaelniwos.supabase.co/storage/v1/object/public/images/bloom/bloom-jaxon-stickler-4.webp",
+          "dims": [
+            2048,
+            2560
+          ],
+          "type": "image"
+        },
+        {
+          "src": "https://egqrjazzcfyaaelniwos.supabase.co/storage/v1/object/public/images/bloom/bloom-jaxon-stickler-2.webp",
+          "dims": [
+            1707,
+            2560
+          ],
+          "type": "image"
+        }
+      ],
+      "keywords": [],
+      "creditLinks": [
+        {
+          "url": "https://www.altarspace.info/",
+          "name": "Altar Space"
+        },
+        {
+          "url": "https://www.instagram.com/___ohmi___/",
+          "name": "Ohmi"
+        },
+        {
+          "url": "https://www.instagram.com/speculative.hybridity/",
+          "name": "d duàn"
+        }
+      ],
+      "previewCount": 2
+    },
+    {
       "id": "heart",
-      "desc": "presented at @90mil for POLLEN\n\npregnant cross form, mounted turret multi-tool, skewered&destroyed heart, light-reactive sigil sculpture for dearest liv\n\nProduction assistance: @visceralchaos\nProjection Mapping & Light: @varvara.hryhorova\nImages 2, 5 and 6 by @harrymuller",
+      "desc": "presented at @90mil for POLLEN\n\npregnant cross form, mounted turret multi-tool, skewered&destroyed heart, light-reactive sigil sculpture for dearest liv",
       "main": {
         "h": 300,
         "w": 220,
@@ -39,6 +107,7 @@ window.SITE_CONTENT = {
       "title": "HEART",
       "client": "",
       "medium": "(Found Washing Machine Components, Broken Mirror, PETG, Stone, Steel Wire, Bolts, Glue)",
+      "credits": "Production assistance: @visceralchaos\nProjection Mapping & Light: @varvara.hryhorova\nImages 2, 5 and 6 by @harrymuller",
       "gallery": [
         {
           "w": 75,
@@ -81,7 +150,7 @@ window.SITE_CONTENT = {
       "cx": 60,
       "cy": 5660,
       "id": "wind-sensor",
-      "desc": "Role: Designer/Maker\n\nA fourth speculative design entity for the NTMRD system. Dual box wings are mounted to an architectural core housing an array of particulate matter, anemometer and air sensors. Moving like a kite, the sensor picks up wind speeds and the textures of the air.\n\nAlongside three other entities, data is collected and streamed to the main processing unit. Environmental patterns are examined, and poetic prompts are generated to nudge human behaviour towards noticing and attuning to ecological rhythms.\n\nOn display at Weltmuseum Vienna as part of Superflux's first major solo exhibition, The Craftocene.\n\nImages by Matt Edgson\n",
+      "desc": "Role: Designer/Maker\n\nA fourth speculative design entity for the NTMRD system. Dual box wings are mounted to an architectural core housing an array of particulate matter, anemometer and air sensors. Moving like a kite, the sensor picks up wind speeds and the textures of the air.\n\nAlongside three other entities, data is collected and streamed to the main processing unit. Environmental patterns are examined, and poetic prompts are generated to nudge human behaviour towards noticing and attuning to ecological rhythms.\n\nOn display at Weltmuseum Vienna as part of Superflux's first major solo exhibition, The Craftocene.",
       "main": {
         "h": 300,
         "w": 220,
@@ -100,6 +169,7 @@ window.SITE_CONTENT = {
       "title": "WIND SENSOR",
       "client": "Superflux",
       "medium": "Raspberry Pi, Electronic Sensors, Steamed Willow, Recycled Cotton Paper, Beeswax, Dyneema DCF, PETG, Mild Steel, Aluminium",
+      "credits": "Images by Matt Edgson",
       "gallery": [
         {
           "src": "images/wind-sensor/ws1.webp",
@@ -218,7 +288,7 @@ window.SITE_CONTENT = {
       "cx": 56,
       "cy": 2060,
       "id": "rivers-dream",
-      "desc": "Role: Designer/Maker\n\nSpeculative Design work for Superflux — 3 objects/entities with embedded electronic sensors for processing environmental signals.\n\nDesigned & constructed w/ @jonardern @anabjain @moncano @_ed_lewis\n\nExploring how artificial intelligence can help deepen our perception and understanding of the living world's intricate ecological intelligence.\n\nShown as part of the Design Museum exhibition 'More than Human: Making with the Living World' & Weltmuseum's 'The Craftocene'.",
+      "desc": "Role: Designer/Maker\n\nSpeculative Design work for Superflux — 3 objects/entities with embedded electronic sensors for processing environmental signals.\n\nExploring how artificial intelligence can help deepen our perception and understanding of the living world's intricate ecological intelligence.\n\nShown as part of the Design Museum exhibition 'More than Human: Making with the Living World' & Weltmuseum's 'The Craftocene'.",
       "main": {
         "h": 256,
         "w": 180,
@@ -236,6 +306,7 @@ window.SITE_CONTENT = {
       "year": "2025–",
       "title": "NOBODY TOLD ME RIVERS DREAM",
       "client": "Superflux",
+      "credits": "Designed & constructed w/ @jonardern @anabjain @moncano @_ed_lewis",
       "gallery": [
         {
           "src": "images/rivers-dream/video-still.webp",
@@ -278,7 +349,7 @@ window.SITE_CONTENT = {
       "cx": 72,
       "cy": 4860,
       "id": "drip",
-      "desc": "Field research along the Birrarung informs the process, mapping the human body through creaturely poses, which are then digitally reconstructed. Virtual sketches of 3D forms are overlaid onto the body, with soft extrusions realized through FDM 3D printing. Upcycled puffer jackets are draped to form hulking new limbs, while industrial techniques shape shoulder growths, systematically wrapped in mesh and coated with spray finishes.\n\nFrom the depths of the Birrarung's murk, a creature stirs — a strange, glistening entity, part tendons, part circuitry, a newly born hybrid being curious to inhabit the body of water that has surfaced at MPavilion.\n\nPhotography: Isabella Oliveria\n",
+      "desc": "Field research along the Birrarung informs the process, mapping the human body through creaturely poses, which are then digitally reconstructed. Virtual sketches of 3D forms are overlaid onto the body, with soft extrusions realized through FDM 3D printing. Upcycled puffer jackets are draped to form hulking new limbs, while industrial techniques shape shoulder growths, systematically wrapped in mesh and coated with spray finishes.\n\nFrom the depths of the Birrarung's murk, a creature stirs — a strange, glistening entity, part tendons, part circuitry, a newly born hybrid being curious to inhabit the body of water that has surfaced at MPavilion.",
       "main": {
         "h": 300,
         "w": 220,
@@ -298,6 +369,7 @@ window.SITE_CONTENT = {
       "client": "MPavilion",
       "collab": "Amber McCartney",
       "medium": "3D Printing, Upcycled Puffer Jackets, Merino, Spray Finishes",
+      "credits": "Photography: Isabella Oliveria",
       "gallery": [
         {
           "src": "images/drip/mpav1.webp",
@@ -582,7 +654,7 @@ window.SITE_CONTENT = {
       "cx": 84,
       "cy": 1260,
       "id": "gwcs",
-      "desc": "Experiments in Sculpture, Design, Film & Sound for Non-Human Realms by Chloe Newberry, Jaxon Stickler, Raphael Lindzhendao & Indi Jennings.\n\nOur combined efforts explore mythic forms, ruined space, creaturely bodies and earthly constructs. Non-human revenge narratives catalyze to dismantle entrenched hierarchies that mold the world. Post-humanist tendencies emerge. Eroded metal plates pulse with vibrations of regional terrain they map.",
+      "desc": "Experiments in Sculpture, Design, Film & Sound for Non-Human Realms by Chloe Newberry, Jaxon Stickler, Raphael Linzhendao & Indi Jennings.\n\nOur combined efforts explore mythic forms, ruined space, creaturely bodies and earthly constructs. Non-human revenge narratives catalyze to dismantle entrenched hierarchies that mold the world. Post-humanist tendencies emerge. Eroded metal plates pulse with vibrations of regional terrain they map.",
       "main": {
         "h": 283,
         "w": 200,
@@ -599,7 +671,8 @@ window.SITE_CONTENT = {
       ],
       "year": "2024",
       "title": "GUIDING WYRM CORE SIGNALS",
-      "client": "Funded by the City of Melbourne",
+      "client": "",
+      "credits": "With Chloe Newberry, Raphael Linzhendao & Indi Jennings\nFunded by the City of Melbourne",
       "gallery": [
         {
           "w": 75,
@@ -740,6 +813,7 @@ window.SITE_CONTENT = {
       "title": "USB KILLCHARMS 1–3",
       "client": "",
       "medium": "Laser Sintered Aluminium, Electronics, Dyneema Fibre",
+      "credits": "Kumihimo weaving: Celina Samarakoon\nUSB killswitch device: Dark Purple",
       "gallery": [
         {
           "w": 75,
@@ -817,8 +891,9 @@ window.SITE_CONTENT = {
       ],
       "year": "2024",
       "title": "BC",
-      "client": "Self Initiated — GUIDING WYRM CORE SIGNALS",
+      "client": "",
       "medium": "Wood, Deadstock Wool Fabric, Deadstock Puffer Vests, Motorcycle Crash Armour",
+      "credits": "Self Initiated — GUIDING WYRM CORE SIGNALS",
       "gallery": [
         {
           "src": "images/bc/bc1.webp",
@@ -873,9 +948,10 @@ window.SITE_CONTENT = {
       ],
       "year": "2024",
       "title": "PROTECTION POCKET 1–3",
-      "client": "Buckles in collaboration with Eli Kemp & Joey Tussler",
-      "collab": "Eli Kemp + Joey Tusler",
+      "client": "",
+      "collab": "Eli Kemp + Joey Tussler",
       "medium": "Signal-Blocking Copper Fabric, Custom Hardware",
+      "credits": "Buckles in collaboration with Eli Kemp & Joey Tussler",
       "gallery": [
         {
           "src": "images/protection-pocket/pp1.webp",
@@ -933,8 +1009,9 @@ window.SITE_CONTENT = {
       ],
       "year": "2024",
       "title": "LIGHTSHRINE 1–6",
-      "client": "Electrical soldering & wall mount by Haoqi Hong",
+      "client": "",
       "medium": "Japanese Washi, Beeswax, Oxidised Metal",
+      "credits": "Electrical soldering & wall mount by Haoqi Hong",
       "gallery": [
         {
           "src": "images/lightshrine/ls4.webp",
@@ -1057,8 +1134,9 @@ window.SITE_CONTENT = {
       ],
       "year": "2024",
       "title": "SEED DRESS 1–3",
-      "client": "Dyed by Eamonn Briggs",
+      "client": "",
       "medium": "Deadstock Shirting, Natural Dye, Inkjet, Embroidery",
+      "credits": "Dyed by Eamonn Briggs",
       "gallery": [
         {
           "src": "images/seed-dress/sd1.webp",
@@ -1232,6 +1310,10 @@ window.SITE_CONTENT = {
       "x": 56.776315789473685,
       "y": 15.576694411414982
     },
+    "bloom": {
+      "x": 47.0703125,
+      "y": 71.23197129570616
+    },
     "heart": {
       "x": 49.609375,
       "y": 30.3661213795057
@@ -1285,8 +1367,5 @@ window.SITE_CONTENT = {
       "y": 48.03804994054697
     }
   },
-  "entityPos": {
-    "top": 84,
-    "left": -107
-  }
+  "entityPos": null
 };

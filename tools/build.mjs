@@ -262,6 +262,18 @@ await writeFile(path.join(OUT, vendorName), vendor);
   const siteName = 'build/site-' + hash(site) + '.js';
   await writeFile(path.join(OUT, siteName), site);
   html = html.replace('%%SCRIPTS%%', '<script src="' + vendorName + '"></script>\n<script src="' + siteName + '"></script>');
+  // ask for the live content straight away, while the scripts download
+  // (remote-content.js picks the request up)
+  const cfg = {};
+  new Function('window', await readFile(path.join(ROOT, 'supabase-config.js'), 'utf8'))(cfg);
+  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+    const early = '<script>if (window.fetch) { window.__contentRequest = fetch(' +
+      JSON.stringify(cfg.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/content?id=eq.1&select=data') + ', ' +
+      JSON.stringify({ headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY, Accept: 'application/json' }, cache: 'no-store' }) +
+      '); window.__contentRequest.catch(function () {}); }</script>\n';
+    if (!html.includes('<base href="/" />')) throw new Error('app.html: no <base> tag to put the content request after');
+    html = html.replace('<base href="/" />', (m) => m + '\n' + early.trimEnd());
+  }
   if (/text\/babel|unpkg\.com/.test(html)) throw new Error('app.html still loads babel/unpkg scripts');
   await writeFile(file, html);
   console.log('app.html: ' + parts.length + ' scripts → ' + siteName + ' (' + Math.round(site.length / 1024) + ' KB) + ' + vendorName);

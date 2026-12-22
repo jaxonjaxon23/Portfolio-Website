@@ -63,10 +63,12 @@
   // safety: never let a slow network block the site for more than 4s
   var timer = setTimeout(function () { finish(cached()); }, 4000);
 
-  fetch(url.replace(/\/+$/, '') + '/rest/v1/content?id=eq.1&select=data', {
+  // The built page starts this request in its <head> (tools/build.mjs), before
+  // the scripts have downloaded; use that one when it's there.
+  (window.__contentRequest || fetch(url.replace(/\/+$/, '') + '/rest/v1/content?id=eq.1&select=data', {
     headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' },
     cache: 'no-store',
-  })
+  }))
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (rows) {
       var data = rows && rows[0] && rows[0].data;
